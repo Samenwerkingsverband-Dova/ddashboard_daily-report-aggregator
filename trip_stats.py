@@ -33,7 +33,8 @@ class NumberOfTripsStats():
         stmt = """SELECT trip_id,
             (SELECT array_agg(stats_ref) from zones where st_intersects(start_location, area) AND stats_ref IS NOT null), system_id
             FROM trips
-            WHERE start_time >= %s and start_time <= %s + '1 day'::interval;  """
+            WHERE trip_source = 'vehicles'
+            AND start_time >= %s and start_time <= %s + '1 day'::interval;  """
         cur.execute(stmt, (date, date, ))
         return cur.fetchall()
 
@@ -111,7 +112,8 @@ class TripDurationStats():
         stmt = """SELECT (end_time - start_time) as trip_duration,
             (SELECT array_agg(stats_ref) from zones where st_intersects(start_location, area) and stats_ref IS NOT NULL), system_id
             FROM trips
-            WHERE end_time >= %s and end_time <= %s + '1 day'::interval;  """
+            WHERE trip_source = 'vehicles'
+            AND end_time >= %s and end_time <= %s + '1 day'::interval;  """
         cur.execute(stmt, (date, date,))
         return cur.fetchall()
 
